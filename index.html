@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOONLIGHT | Premium Profile</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        #background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.4;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(20, 0, 40, 0.7) 100%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+
+        .profile-image {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #8a2be2;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.7);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-name {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #8a2be2, #00bfff, #ff00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-name::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #8a2be2, #00bfff, #ff00ff);
+            border-radius: 3px;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.7);
+        }
+
+        .profile-tagline {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Compact Eye Counter in Top Left Corner */
+        .eye-counter {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(20, 20, 30, 0.7);
+            padding: 8px 12px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+            z-index: 100;
+        }
+
+        .eye-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stylized-eye {
+            width: 20px;
+            height: 12px;
+            background: linear-gradient(135deg, #8a2be2, #00bfff);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .eye-pupil {
+            width: 8px;
+            height: 8px;
+            background: #000;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .eye-sparkle {
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            right: 3px;
+            z-index: 3;
+        }
+
+        .view-count {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #8a2be2;
+            text-shadow: 0 0 5px rgba(138, 43, 226, 0.7);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .social-icons a {
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(20, 20, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .social-icons a:nth-child(1) {
+            color: #ffffff;
+        }
+
+        .social-icons a:nth-child(2) {
+            color: #ff0000;
+        }
+
+        .social-icons a:nth-child(3) {
+            color: #0088cc;
+        }
+
+        .social-icons a:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px currentColor;
+        }
+
+        .social-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            margin-bottom: 3rem;
+        }
+
+        .social-card {
+            background: rgba(20, 20, 30, 0.7);
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .social-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(138, 43, 226, 0.4);
+            border-color: rgba(138, 43, 226, 0.7);
+        }
+
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .social-card:nth-child(1) .social-icon {
+            background: #ff0000;
+            color: white;
+            box-shadow: 0 0 15px #fa0000;
+        }
+
+        .social-card:nth-child(2) .social-icon {
+            background: #000;
+            color: #f3f3f3;
+            box-shadow: 0 0 15px #e8e9e9;
+        }
+
+        .social-card:nth-child(3) .social-icon {
+            background: #0088cc;
+            color: white;
+            box-shadow: 0 0 15px #0088cc;
+        }
+
+        .social-card:nth-child(4) .social-icon {
+    background: linear-gradient(135deg, #833AB4, #C13584, #E1306C, #FD1D1D);
+    color: white;
+    box-shadow: 0 0 15px rgba(195, 53, 132, 0.7);
+}
+        .social-card:nth-child(5) .social-icon {
+            background: #252525;
+            color: white;
+            box-shadow: 0 0 15px #8a2be2;
+        }
+
+        .social-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .social-info p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 2rem 0;
+            width: 100%;
+        }
+
+        .made-by {
+            color: #aaa;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .made-by a {
+            color: #8a2be2;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+        }
+
+        .made-by a:hover {
+            color: #00bfff;
+            text-shadow: 0 0 15px rgba(0, 191, 255, 0.7);
+        }
+
+        .contact-dev {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-dev a {
+            color: #0088cc;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px rgba(0, 136, 204, 0.5);
+        }
+
+        .contact-dev a:hover {
+            color: #00bfff;
+            text-shadow: 0 0 15px rgba(0, 191, 255, 0.7);
+        }
+
+        /* Glow effects */
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        .glow-1 {
+            width: 300px;
+            height: 300px;
+            background: #8a2be2;
+            top: 10%;
+            left: 10%;
+        }
+
+        .glow-2 {
+            width: 400px;
+            height: 400px;
+            background: #00bfff;
+            bottom: 10%;
+            right: 10%;
+        }
+
+        .glow-3 {
+            width: 200px;
+            height: 200px;
+            background: #ff00ff;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .profile-name {
+                font-size: 2.5rem;
+            }
+            
+            .social-links {
+                grid-template-columns: 1fr;
+            }
+            
+            .social-icons {
+                gap: 1rem;
+            }
+            
+            .social-icons a {
+                font-size: 1.5rem;
+                width: 45px;
+                height: 45px;
+            }
+
+            .eye-counter {
+                top: 15px;
+                left: 15px;
+                padding: 6px 10px;
+            }
+        }
+
+        /* Animation for the view counter */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Video -->
+    <video id="background-video" autoplay muted loop>
+        <source src="images/background.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    
+    <!-- Glow effects -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    
+    <!-- Overlay for better text readability -->
+    <div class="overlay"></div>
+
+    <!-- Compact Eye Counter in Top Left Corner -->
+    <div class="eye-counter">
+        <div class="eye-container">
+            <div class="stylized-eye">
+                <div class="eye-pupil"></div>
+                <div class="eye-sparkle"></div>
+            </div>
+        </div>
+        <div class="view-count" id="viewCount">0</div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <div class="profile-header">
+            <img src="images/pfp.jpg" alt="MOONLIGHT" class="profile-image">
+            <h1 class="profile-name">MOONLIGHT</h1>
+            <p class="profile-tagline">Content Creator & Digital Artist</p>
+        </div>
+        
+        <!-- Social Media Icons -->
+        <div class="social-icons">
+            <a href="https://www.tiktok.com/@moonlight_kunn?_r=1&_t=ZT-91SbXXNovSB" target="_blank">
+                <i class="fab fa-tiktok"></i>
+            </a>
+            <a href="https://youtube.com/@moonlight_kunnn?si=QhQpYcTDJhsjOL5O" target="_blank">
+                <i class="fab fa-youtube"></i>
+            </a>
+            <a href="https://t.me/editing_haven" target="_blank">
+                <i class="fab fa-telegram"></i>
+            </a>
+        </div>
+        
+        <div class="social-links">
+            <a href="https://youtube.com/@moonlight_kunnn?si=QhQpYcTDJhsjOL5O" class="social-card" target="_blank">
+                <div class="social-icon">
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <div class="social-info">
+                    <h3>youtube</h3>
+                    <p>support my Channel</p>
+                </div>
+            </a>
+            
+            <a href="https://www.tiktok.com/@moonlight_kunn?_r=1&_t=ZT-91SbXXNovSB" class="social-card" target="_blank">
+                <div class="social-icon">
+                    <i class="fab fa-tiktok"></i>
+                </div>
+                <div class="social-info">
+                    <h3>TikTok</h3>
+                    <p>Follow for short videos</p>
+                </div>
+            </a>
+            
+            <a href="https://t.me/editing_haven" class="social-card" target="_blank">
+                <div class="social-icon">
+                    <i class="fab fa-telegram"></i>
+                </div>
+                <div class="social-info">
+                    <h3>Telegram Channel</h3>
+                    <p>Stay updated</p>
+                </div>
+            </a>
+
+            <a href="https://www.instagram.com/moonl1ght_kun?igsh=MTB3YmQxN2liMTN4bw==" class="social-card" target="_blank">
+                <div class="social-icon">
+                    <i class="fab fa-instagram"></i>
+                </div>
+                <div class="social-info">
+                    <h3>instagram</h3>
+                    <p>Stay updated</p>
+                </div>
+            </a>
+            
+            <a href="https://eclipsiatechs.vercel.app/" class="social-card" target="_blank">
+                <div class="social-icon">
+                    <i class="fas fa-laptop-code"></i>
+                </div>
+                <div class="social-info">
+                    <h3>eclipsia-techs</h3>
+                    <p>support my software company</p>
+                </div>
+            </a>
+        </div>
+        
+        <div class="footer">
+            <p class="made-by">MADE BY <a href="https://www.tiktok.com/@moonlight_kunn?_r=1&_t=ZT-91SbXXNovSB">MOONLIGHT</a></p>
+            <p class="contact-dev">Contact dev if you want a link page like this: <a href="https://t.me/ECLIPSIATECHS_BOT">Telegram</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsOwXNtfaWwEh3qaM0suXafOg6CYLzDC8",
+            authDomain: "uamtv-c031c.firebaseapp.com",
+            databaseURL: "https://uamtv-c031c-default-rtdb.firebaseio.com",
+            projectId: "uamtv-c031c",
+            storageBucket: "uamtv-c031c.firebasestorage.app",
+            messagingSenderId: "9790917697",
+            appId: "1:9790917697:web:275c8347b7688e0ac38ac0",
+            measurementId: "G-RSXW1XBVQZ"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Generate a unique visitor ID
+        function getVisitorId() {
+            let visitorId = localStorage.getItem('moonlight_visitor_id');
+            if (!visitorId) {
+                visitorId = 'visitor_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('moonlight_visitor_id', visitorId);
+            }
+            return visitorId;
+        }
+
+        // Check if this session has already been counted
+        function hasSessionBeenCounted() {
+            return localStorage.getItem('moonlight_session_counted') === 'true';
+        }
+
+        // Mark session as counted
+        function markSessionAsCounted() {
+            localStorage.setItem('moonlight_session_counted', 'true');
+        }
+
+        // Track page view (only once per session)
+        function trackPageView() {
+            if (hasSessionBeenCounted()) {
+                // Session already counted, just display the current count
+                displayViewCount();
+                return;
+            }
+
+            const visitorId = getVisitorId();
+            const timestamp = new Date().toISOString();
+            
+            // Record the view
+            database.ref('views/' + visitorId).set({
+                timestamp: timestamp,
+                userAgent: navigator.userAgent,
+                sessionId: Date.now()
+            });
+            
+            // Update view count
+            database.ref('viewCount').transaction(function(currentCount) {
+                return (currentCount || 0) + 1;
+            });
+            
+            // Mark this session as counted
+            markSessionAsCounted();
+        }
+
+        // Display view count
+        function displayViewCount() {
+            database.ref('viewCount').on('value', function(snapshot) {
+                const count = snapshot.val() || 0;
+                document.getElementById('viewCount').textContent = count.toLocaleString();
+                
+                // Add pulse animation when count updates
+                document.getElementById('viewCount').classList.add('pulse');
+                setTimeout(() => {
+                    document.getElementById('viewCount').classList.remove('pulse');
+                }, 500);
+            });
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            trackPageView();
+            
+            // Fallback if background video doesn't load
+            const video = document.getElementById('background-video');
+            video.addEventListener('error', function() {
+                document.body.style.background = 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)';
+            });
+        });
+    </script>
+</body>
+</html>
